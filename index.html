@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClientSphere - CRM Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-blue-800 text-white p-6">
+            <h1 class="text-2xl font-bold mb-8">ClientSphere</h1>
+            <nav>
+                <ul>
+                    <li class="mb-4"><a href="#dashboard" class="hover:text-blue-300">Dashboard</a></li>
+                    <li class="mb-4"><a href="#clients" class="hover:text-blue-300">Clients</a></li>
+                    <li class="mb-4"><a href="#schedule" class="hover:text-blue-300">Schedule</a></li>
+                    <li class="mb-4"><a href="#interactions" class="hover:text-blue-300">Interactions</a></li>
+                    <li class="mb-4"><a href="#team" class="hover:text-blue-300">Team</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-8 overflow-auto">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="mb-12">
+                <h2 class="text-3xl font-semibold mb-6">Dashboard</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-lg font-medium">Total Clients</h3>
+                        <p id="totalClients" class="text-3xl font-bold text-blue-600">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-lg font-medium">Open Leads</h3>
+                        <p id="openLeads" class="text-3xl font-bold text-blue-600">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-lg font-medium">Conversions</h3>
+                        <p id="conversions" class="text-3xl font-bold text-blue-600">0%</p>
+                    </div>
+                </div>
+                <div class="mt-8 bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-medium mb-4">Sales Funnel</h3>
+                    <canvas id="salesFunnelChart"> </canvas>
+
+                </div>
+            </section>
+
+            <!-- Clients Section -->
+            <section id="clients" class="mb-12">
+                <h2 class="text-3xl font-semibold mb-6">Clients</h2>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <input id="clientFilter" type="text" placeholder="Filter clients..." class="w-full p-2 mb-4 border rounded">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-200">
+                                <th class="p-2 text-left">Name</th>
+                                <th class="p-2 text-left">Company</th>
+                                <th class="p-2 text-left">Status</th>
+                                <th class="p-2 text-left">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Schedule Section -->
+            <section id="schedule" class="mb-12">
+                <h2 class="text-3xl font-semibold mb-6">Schedule</h2>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <form id="scheduleForm" class="mb-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <input type="text" id="scheduleClient" placeholder="Client Name" class="p-2 border rounded">
+                            <input type="datetime-local" id="scheduleTime" class="p-2 border rounded">
+                            <input type="text" id="scheduleNotes" placeholder="Notes" class="p-2 border rounded">
+                        </div>
+                        <button type="submit" class="mt-4 bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Add Schedule</button>
+                    </form>
+                    <ul id="scheduleList" class="space-y-2"></ul>
+                </div>
+            </section>
+
+            <!-- Interactions Section -->
+            <section id="interactions" class="mb-12">
+                <h2 class="text-3xl font-semibold mb-6">Client Interactions</h2>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <form id="interactionForm" class="mb-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="interactionClient" placeholder="Client Name" class="p-2 border rounded">
+                            <textarea id="interactionDetails" placeholder="Interaction্র"></textarea> <input type="datetime-local" id="interactionTime" class="p-2 border rounded"> -->
+                            <button type="submit" class="mt-4 bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Log Interaction</button>
+                        </div>
+                        <ul id="interactionList" class="space-y-2"></ul>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Team Section -->
+            <section id="team" class="mb-12">
+                <h2 class="text-3xl font-semibold mb-6">Sales Team</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="teamList"></div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Mock data
+        let clients = [
+            { id: 1, name: "John Doe", company: "Tech Corp", status: "Lead" },
+            { id: 2, name: "Jane Smith", company: "Grow Easy", status: "Prospect" },
+            { id: 3, name: "Bob Johnson", company: "Innovate", status: "Client" }
+        ];
+
+        let schedules = [];
+        let interactions = [];
+        let team = [
+            { id: 1, name: "Alice Brown", role: "Sales Manager", dealsClosed: 15 },
+            { id: 2, name: "Tom Wilson", role: "Sales Rep", dealsClosed: 8 },
+            { id: 3, name: "Emma Davis", role: "Sales Rep", dealsClosed: 12 }
+        ];
+
+        // Initialize local storage
+        function initStorage() {
+            if (!localStorage.getItem('clients')) {
+                localStorage.setItem('clients', JSON.stringify(clients));
+            }
+            if (!localStorage.getItem('schedules')) {
+                localStorage.setItem('schedules', JSON.stringify(schedules));
+            }
+            if (!localStorage.getItem('interactions')) {
+                localStorage.setItem('interactions', JSON.stringify(interactions));
+            }
+            if (!localStorage.getItem('team')) {
+                localStorage.setItem('team', JSON.stringify(team));
+            }
+        }
+
+        // Update dashboard stats
+        function updateDashboard() {
+            const clients = JSON.parse(localStorage.getItem('clients'));
+            document.getElementById('totalClients').textContent = clients.length;
+            document.getElementById('openLeads').textContent = clients.filter(c => c.status === 'Lead').length;
+            document.getElementById('conversions').textContent = `${Math.round((clients.filter(c => c.status === 'Client').length / clients.length) * 100)}%`;
+
+            // Sales funnel chart
+            const ctx = document.getElementById('salesFunnelChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Leads', 'Prospects', 'Clients'],
+                    datasets: [{
+                        label: 'Sales Funnel',
+                        data: [
+                            clients.filter(c => c.status === 'Lead').length,
+                            clients.filter(c => c.status === 'Prospect').length,
+                            clients.filter(c => c.status === 'Client').length
+                        ],
+                        backgroundColor: ['#3B82F6', '#60A5FA', '#93C5FD']
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render clients
+        function renderClients(filter = '') {
+            const clients = JSON.parse(localStorage.getItem('clients'));
+            const table = document.getElementById('clientTable');
+            table.innerHTML = '';
+            clients
+                .filter(client => client.name.toLowerCase().includes(filter.toLowerCase()) || client.company.toLowerCase().includes(filter.toLowerCase()))
+                .forEach(client => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="p-2">${client.name}</td>
+                        <td class="p-2">${client.company}</td>
+                        <td class="p-2">${client.status}</td>
+                        <td class="p-2">
+                            <button onclick="deleteClient(${client.id})" class="text-red-600 hover:text-red-800">Delete</button>
+                        </td>
+                    `;
+                    table.appendChild(row);
+                });
+        }
+
+        // Delete client
+        function deleteClient(id) {
+            let clients = JSON.parse(localStorage.getItem('clients'));
+            clients = clients.filter(client => client.id !== id);
+            localStorage.setItem('clients', JSON.stringify(clients));
+            renderClients();
+            updateDashboard();
+        }
+
+        // Render schedules
+        function renderSchedules() {
+            const schedules = JSON.parse(localStorage.getItem('schedules'));
+            const list = document.getElementById('scheduleList');
+            list.innerHTML = '';
+            schedules.forEach(schedule => {
+                const li = document.createElement('li');
+                li.className = 'p-2 bg-gray-100 rounded';
+                li.innerHTML = `${schedule.client} - ${new Date(schedule.time).toLocaleString()} - ${schedule.notes}`;
+                list.appendChild(li);
+            });
+        }
+
+        // Render interactions
+        function renderInteractions() {
+            const interactions = JSON.parse(localStorage.getItem('interactions'));
+            const list = document.getElementById('interactionList');
+            list.innerHTML = '';
+            interactions.forEach(interaction => {
+                const li = document.createElement('li');
+                li.className = 'p-2 bg-gray-100 rounded';
+                li.innerHTML = `${interaction.client} - ${new Date(interaction.time).toLocaleString()} - ${interaction.details}`;
+                list.appendChild(li);
+            });
+        }
+
+        // Render team
+        function renderTeam() {
+            const team = JSON.parse(localStorage.getItem('team'));
+            const list = document.getElementById('teamList');
+            list.innerHTML = '';
+            team.forEach(member => {
+                const div = document.createElement('div');
+                div.className = 'bg-white p-6 rounded-lg shadow';
+                div.innerHTML = `
+                    <h3 class="text-lg font-medium">${member.name}</h3>
+                    <p class="text-gray-600">${member.role}</p>
+                    <p class="text-blue-600 font-bold">Deals Closed: ${member.dealsClosed}</p>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const client = document.getElementById('scheduleClient').value;
+            const time = document.getElementById('scheduleTime').value;
+            const notes = document.getElementById('scheduleNotes').value;
+            const schedules = JSON.parse(localStorage.getItem('schedules'));
+            schedules.push({ client, time, notes });
+            localStorage.setItem('schedules', JSON.stringify(schedules));
+            renderSchedules();
+            e.target.reset();
+        });
+
+        document.getElementById('interactionForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const client = document.getElementById('interactionClient').value;
+            const time = document.getElementById('interactionTime').value;
+            const details = document.getElementById('interactionDetails').value;
+            const interactions = JSON.parse(localStorage.getItem('interactions'));
+            interactions.push({ client, time, details });
+            localStorage.setItem('interactions', JSON.stringify(interactions));
+            renderInteractions();
+            e.target.reset();
+        });
+
+        document.getElementById('clientFilter').addEventListener('input', (e) => {
+            renderClients(e.target.value);
+        });
+
+        // Initialize
+        initStorage();
+        updateDashboard();
+        renderClients();
+        renderSchedules();
+        renderInteractions();
+        renderTeam();
+    </script>
+</body>
+</html>

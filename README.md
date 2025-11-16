@@ -1,2 +1,35 @@
-# ClientSphere_with_Flask
-ClientSphere is a fully interactive, browser-based Customer Relationship Management (CRM) dashboard built with HTML, Tailwind CSS, JavaScript, and LocalStorage. It provides a clean UI with dashboards, client management, schedules, team insights, and interaction logs—making it functional even without a backend
+# CLientSphere
+
+
+The application facilitates efficient lead tracking, follow-up scheduling, and client interaction logging, allowing organizations to maintain a comprehensive communication history. Sales representatives can easily manage prospects through the intuitive interface, while the backend supports real-time data synchronization and secure API interactions.
+
+## Installation
+
+# #setup
+python -m venv venv
+venv\Scripts\activate
+
+
+# Install dependencies (example for Python)
+pip install -r requirements.txt
+
+
+# How to Run 
+Python app.py
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
